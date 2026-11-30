@@ -16,13 +16,15 @@ const ISSUE_105 = `${REPO}/issues/105`
 const PR_106 = `${REPO}/pull/106`
 const ISSUE_107 = `${REPO}/issues/107`
 const PR_108 = `${REPO}/pull/108`
+const PR_109 = `${REPO}/pull/109`
+const BACKEND_833 = 'https://github.com/Women-Coding-Community/wcc-backend/issues/833'
 
 const study = getCaseStudy('wcc-qa')
 
 const QUICK_FACTS = [
   { value: '3', label: 'merged PRs', detail: 'Mentor coverage, CI workflow, and test maintenance.' },
-  { value: '7', label: 'active tests', detail: 'Plus 2 deliberately skipped regression scenarios documenting unresolved behavior.' },
-  { value: '2', label: 'backend defects documented', detail: 'Not fixed as part of this work.' },
+  { value: '7', label: 'active tests', detail: 'Plus 2 skipped scenarios with open follow-ups.' },
+  { value: '1', label: 'backend defect reported', detail: 'Not fixed as part of this work.' },
 ]
 
 const tagStyle = 'px-3 py-1 bg-gradient-to-r from-lavender-light to-lavender-dark text-xs rounded-full font-medium'
@@ -399,11 +401,6 @@ export function WccCaseStudy() {
         <H3>Selected implementation decisions</H3>
         <ul className="list-disc space-y-2 pl-6">
           <li>
-            I used Claude Code to locate and understand backend rules, including the 250-character rejection-reason
-            limit. I then applied this constraint as a named constant used by the test-data factory and verified the
-            generated data myself.
-          </li>
-          <li>
             Each spec that creates a mentor uses <code>afterEach</code> cleanup to delete it, reducing test-data
             pollution when cleanup can execute successfully.
           </li>
@@ -411,7 +408,24 @@ export function WccCaseStudy() {
             The existing factory generated neither explicit long-term nor ad-hoc availability, despite the issue&apos;s
             original assumption. It now supports long-term, ad-hoc, or both, with long-term as the default.
           </li>
+          <li>I used Claude Code to explore backend rules and checked its findings myself (details below).</li>
         </ul>
+        <div className="border-t border-border">
+          <Toggle title="How I used Claude Code">
+            <ul className="list-disc space-y-2 pl-6">
+              <li>
+                Claude Code read the backend code and pointed me to the validation rules on the rejection request: a
+                required reason of at most 250 characters. I added the limit as a named constant, and the factory trims
+                generated reasons to it, so a long random reason can&apos;t make a test fail now and then.
+              </li>
+              <li>
+                I checked what it found against the running API. The code shows what a rule says; the running API shows
+                what actually happens; only the team can say what was intended. That&apos;s why the blank-reason case is
+                an open question in <A href={BACKEND_833}>wcc-backend #833</A>, not a claimed bug.
+              </li>
+            </ul>
+          </Toggle>
+        </div>
         <p>
           <A href={PR_104}>See the complete implementation in PR #104</A>
         </p>
@@ -419,7 +433,8 @@ export function WccCaseStudy() {
 
       <Block id="cs-ad-hoc" title="Investigation 1/2: A test that would pass without proving anything">
         <p>
-          An ad-hoc mentor without availability in the open cycle&apos;s month still appeared in the public list.
+          WCC offers two types of mentorship: ad-hoc mentorship and long-term mentorship. An ad-hoc mentor without
+          availability in the open cycle&apos;s month still appeared in the public list.
           Initially this looked like a failure of the month-based business rule. Investigating the API behavior revealed
           that the rule is only applied <strong>when the request filters the list by mentorship type</strong>.
         </p>
@@ -492,8 +507,8 @@ export function WccCaseStudy() {
         <Checks
           items={[
             <><strong>Three merged pull requests:</strong> <A href={PR_104}>#104</A> (mentor tests and framework extensions), <A href={PR_106}>#106</A> (CI installation workflow), and <A href={PR_108}>#108</A> (navigation test maintenance).</>,
-            <><strong>Nine mentor scenarios added:</strong> seven active regression tests (R01–R04, U01, U03–U04) and two intentionally skipped cases, R05 and U02, with <code>FIXME</code> comments.</>,
-            <><strong>Two backend defects captured as regression expectations:</strong> a blank rejection reason returns <code>200</code> instead of the expected <code>400</code>; re-registering an existing mentor can erase the Calendly link. These defects were documented, <strong>not fixed</strong>, in this contribution.</>,
+            <><strong>Nine mentor scenarios added:</strong> seven active regression tests (R01–R04, U01, U03–U04) and two skipped cases. R05 waits on the backend team&apos;s decision about whether a rejection reason is required; a correction to U02&apos;s expectation is in review (<A href={PR_109}>PR #109</A>).</>,
+            <><strong>One backend defect reported:</strong> rejecting a mentor without a reason returns <code>500</code> but still rejects the mentor, without sending the rejection email (<A href={BACKEND_833}>wcc-backend #833</A>). Reported, <strong>not fixed</strong>, in this contribution.</>,
             <><strong>Smoke check restored:</strong> after the CI and navigation fixes were merged and incorporated, PR #104&apos;s smoke check passed.</>,
           ]}
         />
@@ -522,6 +537,8 @@ export function WccCaseStudy() {
               { href: PR_106, pr: true, label: 'PR #106: Runner and WebKit installation workflow', text: 'Merged CI change' },
               { href: ISSUE_107, pr: false, label: 'Issue #107: Outdated admin navigation expectations', text: 'Test-maintenance finding' },
               { href: PR_108, pr: true, label: 'PR #108: Updated navigation expectations', text: 'Merged fix' },
+              { href: BACKEND_833, pr: false, label: 'wcc-backend issue #833: Rejecting a mentor without a reason', text: 'Reported defect' },
+              { href: PR_109, pr: true, label: 'PR #109: Mentor test expectations updated', text: 'Test maintenance (open)' },
             ].map(item => (
               <li key={item.href}>
                 <a

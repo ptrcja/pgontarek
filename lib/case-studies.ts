@@ -23,7 +23,7 @@ export interface CaseStudy {
 export const caseStudies: CaseStudy[] = [
   {
     slug: 'wcc-qa',
-    title: 'Building Reliable API Tests and Troubleshooting CI at Women Coding Community',
+    title: 'Building reliable API tests and troubleshooting CI at Women Coding Community',
     subtitle:
       'Extending mentor lifecycle coverage, investigating unexpected API behavior, and resolving CI failures in a collaborative open-source project.',
     summary:
